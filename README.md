@@ -18,7 +18,7 @@ use Docker actions, which cannot bind-mount the runner's temp folder on the cont
 | `checks.yml` | SwiftFormat and SwiftLint lint plus project commands | `swiftformat`, `swiftlint`, `node-version`, `commands` |
 | `build-for-testing.yml` | Build test products once and upload them as an artifact; macOS builds are signed ad-hoc without hardened runtime, so no certificate is needed | `path`, `scheme`, `platform`, `artifact`, `pre-build` |
 | `test-app.yml` | Run tests from the artifact on the newest simulator, filtered by target | `artifact`, `only-testing`, `skip-testing`, `device-type`, `destination` |
-| `testflight.yml` | Archive with cloud signing and upload to TestFlight (or export only) | `path` or `workspace`, `scheme`, `platform`, `configuration`, `team-id`, `build-number`, `build-number-offset`, `upload` |
+| `testflight.yml` | Archive with cloud signing and upload to TestFlight (or export only) | `path` or `workspace`, `scheme`, `platform`, `configuration`, `team-id`, `build-number`, `build-number-offset`, `upload`, `upload-artifacts` |
 | `build-dmg.yml` | Archive a macOS app with Developer ID cloud signing, pack a DMG, notarize, staple, optionally attach to a GitHub Release | `path` or `workspace`, `scheme`, `configuration`, `team-id`, `app-name`, `marketing-version`, `notarize`, `release-tag` |
 | `build-swiftpm.yml` | Build a package for one destination | `package`, `destination` |
 | `build-swiftpm-all-platforms.yml` | `build-swiftpm.yml` for iOS, macOS, watchOS and tvOS | `package` |
@@ -69,6 +69,9 @@ development certificate on the runner. With `signing: manual` it imports `DISTRI
 `CFBundleVersion` is `github.run_number + build-number-offset`. Uploads share one concurrency group per repository and
 scheme and never cancel each other; `upload: false` exports use a separate group per ref, so a pull request export
 cannot replace a pending upload from the default branch.
+
+`upload-artifacts: false` stores neither the dSYMs nor the exported package, so a job does not depend on the
+artifact storage quota. Symbols still reach App Store Connect with the upload.
 
 Automatic signing archives with a development certificate, which a runner without an unlocked login keychain does not
 have. On such runners use `signing: manual`: the archive configuration of the app target sets
