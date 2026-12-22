@@ -71,6 +71,11 @@ on:
         description: Upload to App Store Connect; false exports the signed package as an artifact
         required: false
         default: true
+      upload-artifacts:
+        type: boolean
+        description: Store the dSYMs and the exported package as workflow artifacts
+        required: false
+        default: true
       pre-build:
         type: string
         description: Shell command that generates the project (for example xcodegen)
@@ -245,7 +250,7 @@ jobs:
         run: echo "$ACTION $SCHEME build $BUILD_NUMBER" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload exported package
-        if: ${{ !inputs.upload }}
+        if: ${{ !inputs.upload && inputs.upload-artifacts }}
         uses: actions/upload-artifact@v7
         with:
           name: package-${{ inputs.scheme }}-${{ inputs.platform }}-${{ steps.archive.outputs.build-number }}
@@ -253,7 +258,7 @@ jobs:
           retention-days: 7
 
       - name: Upload dSYMs
-        if: always()
+        if: always() && inputs.upload-artifacts
         uses: actions/upload-artifact@v7
         with:
           name: dsyms-${{ inputs.scheme }}-${{ inputs.platform }}-${{ steps.archive.outputs.build-number }}
