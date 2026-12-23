@@ -186,16 +186,11 @@ def main():
     attributes = profile["attributes"]
     content = base64.b64decode(attributes["profileContent"])
     uuid = attributes["uuid"]
-    home = pathlib.Path.home()
+    folder = pathlib.Path.home() / "Library/Developer/Xcode/UserData/Provisioning Profiles"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{uuid}.mobileprovision"
     installed = []
-    for folder in (
-        home / "Library/MobileDevice/Provisioning Profiles",
-        home / "Library/Developer/Xcode/UserData/Provisioning Profiles",
-    ):
-        folder.mkdir(parents=True, exist_ok=True)
-        path = folder / f"{uuid}.mobileprovision"
-        if path.exists():
-            continue
+    if not path.exists():
         path.write_bytes(content)
         installed.append(str(path))
     print(f"Installed profile {profile_name} ({uuid}), expires {attributes['expirationDate']}")
