@@ -189,7 +189,6 @@ def main():
     home = pathlib.Path.home()
     installed = []
     for folder in (
-        home / "Library/MobileDevice/Provisioning Profiles",
         home / "Library/Developer/Xcode/UserData/Provisioning Profiles",
     ):
         folder.mkdir(parents=True, exist_ok=True)

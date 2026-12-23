@@ -35,7 +35,7 @@ Every Xcode workflow accepts `runs-on`, `xcode-version` and `timeout-minutes`.
 - `.github/actions/xcode-archive` — check the archive configuration against `disallowed-configurations`, compute the build number (`build-number` or `github.run_number + build-number-offset`) and archive with `signing: automatic` (cloud signing through the App Store Connect key), `signing: manual` (the project's own signing settings) or `signing: adhoc` (re-signed by export)
 - `.github/actions/xcode-export` — write `ExportOptions.plist` for `method`, `destination`, `signing-style`, `signing-certificate` and `provisioning-profiles`, then run `xcodebuild -exportArchive` (with the App Store Connect key when given)
 - `.github/actions/signing-keychain` — import a `.p12` into a temporary keychain on the search list, output the identity and certificate serial
-- `.github/actions/asc-provisioning-profile` — keep a provisioning profile with a fixed name active through the App Store Connect API (recreated when it is invalid, expires within 7 days or lacks the certificate) and install it
+- `.github/actions/asc-provisioning-profile` — keep a provisioning profile with a fixed name active through the App Store Connect API (recreated when it is invalid, expires within 7 days or lacks the certificate) and install it into the Xcode 16+ profiles folder
 - `.github/actions/signing-cleanup` — remove the temporary keychain, installed profiles and the `.p8` key (`if: always()`)
 
 ## Secrets
