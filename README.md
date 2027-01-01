@@ -32,7 +32,7 @@ Every Xcode workflow accepts `runs-on`, `xcode-version` and `timeout-minutes`.
 
 - `.github/actions/xcode-setup` — select Xcode, Homebrew, XcodeGen, fingerprint defaults, private package access
 - `.github/actions/xcode-prepare` — generate the project, cache SwiftPM on hosted runners, resolve packages, output `-project`/`-workspace`
-- `.github/actions/android-setup` — install the JDK and accept the Android SDK license, so the Android Gradle plugin installs missing SDK packages (into the runner tool cache unless `ANDROID_HOME` is set)
+- `.github/actions/android-setup` — install the JDK and accept the Android SDK license, so the Android Gradle plugin installs missing SDK packages (into the runner tool cache unless `ANDROID_HOME` or `ANDROID_SDK_ROOT` is set)
 - `.github/actions/simulator-destination` — destination for the newest available simulator
 - `.github/actions/asc-api-key` — write the App Store Connect `.p8` key to `$RUNNER_TEMP`
 - `.github/actions/xcode-archive` — check the archive configuration against `disallowed-configurations`, compute the build number (`build-number` or `github.run_number + build-number-offset`) and archive with `signing: automatic` (cloud signing through the App Store Connect key), `signing: manual` (the project's own signing settings) or `signing: adhoc` (re-signed by export)
