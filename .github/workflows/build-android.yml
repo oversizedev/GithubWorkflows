@@ -62,6 +62,18 @@ jobs:
           GIT_TERMINAL_PROMPT: "0"
         run: |
           set -euo pipefail
+          status=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${ACTIONS_TOKEN}" https://api.github.com/rate_limit)
+          if [ "$status" != 200 ]; then
+            case "$ACTIONS_TOKEN" in
+              "") kind="empty" ;;
+              ghp_*) kind="classic" ;;
+              github_pat_*) kind="fine-grained" ;;
+              *) kind="unknown prefix" ;;
+            esac
+            extra=$(printf %s "$ACTIONS_TOKEN" | LC_ALL=C tr -d 'A-Za-z0-9_' | wc -c | tr -d ' ')
+            echo "::error::GitHub rejected ACTIONS_TOKEN: HTTP $status, $kind, ${#ACTIONS_TOKEN} characters, $extra unexpected bytes"
+            exit 1
+          fi
           export GIT_CONFIG_COUNT=1
           export GIT_CONFIG_KEY_0="url.https://x-access-token:${ACTIONS_TOKEN}@github.com/${OWNER}/.insteadOf"
           export GIT_CONFIG_VALUE_0="https://github.com/${OWNER}/"
