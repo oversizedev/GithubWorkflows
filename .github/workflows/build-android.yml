@@ -1,0 +1,82 @@
+name: Build Android
+
+on:
+  workflow_call:
+    inputs:
+      directory:
+        type: string
+        description: Checkout folder of the repository; empty uses Packages/<repository name>, the layout of a package
+        required: false
+        default: ""
+      packages:
+        type: string
+        description: Space-separated Oversize package repositories to check out from their default branch into Packages
+        required: false
+        default: ""
+      commands:
+        type: string
+        description: Shell commands run in the repository folder
+        required: false
+        default: make compile test
+      java-version:
+        type: string
+        description: Temurin JDK version
+        required: false
+        default: "27"
+      runs-on:
+        type: string
+        description: macOS runner as JSON; empty picks self-hosted macOS for private repositories and macos-latest for public ones
+        required: false
+        default: ""
+      timeout-minutes:
+        type: number
+        description: Job timeout
+        required: false
+        default: 40
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ${{ inputs.runs-on != '' && fromJSON(inputs.runs-on) || github.event.repository.private && fromJSON('["self-hosted","macOS","ARM64","xcode"]') || 'macos-latest' }}
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    env:
+      DIRECTORY: ${{ inputs.directory != '' && inputs.directory || format('Packages/{0}', github.event.repository.name) }}
+    steps:
+      - name: Remove previous package checkouts
+        run: rm -rf "${GITHUB_WORKSPACE:?}/Packages"
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          path: ${{ env.DIRECTORY }}
+
+      - name: Checkout packages
+        if: inputs.packages != ''
+        env:
+          ACTIONS_TOKEN: ${{ secrets.ACTIONS_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+          PACKAGES: ${{ inputs.packages }}
+          GIT_TERMINAL_PROMPT: "0"
+        run: |
+          set -euo pipefail
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="url.https://x-access-token:${ACTIONS_TOKEN}@github.com/${OWNER}/.insteadOf"
+          export GIT_CONFIG_VALUE_0="https://github.com/${OWNER}/"
+          for package in $PACKAGES; do
+            git clone --quiet --depth 1 "https://github.com/${OWNER}/${package}.git" "Packages/${package}"
+            echo "${package} $(git -C "Packages/${package}" rev-parse --short HEAD)"
+          done
+
+      - name: Set up Android toolchain
+        uses: oversizedev/GithubWorkflows/.github/actions/android-setup@feature/build-android
+        with:
+          java-version: ${{ inputs.java-version }}
+
+      - name: Build and test
+        working-directory: ${{ env.DIRECTORY }}
+        env:
+          GRADLE_OPTS: -Dorg.gradle.daemon=false
+        run: ${{ inputs.commands }}

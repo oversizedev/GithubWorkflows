@@ -5,6 +5,7 @@ Reusable GitHub Actions workflows and composite actions for Oversize apps and Sw
 ## Runners
 
 All macOS jobs (checks included) run on `self-hosted, macOS, ARM64, xcode` for private repositories and on `xcode-27` for public ones.
+`build-android.yml` uses the same self-hosted runner for private repositories and `macos-latest` for public ones.
 Pass `runs-on` (JSON: `"macos-latest"` or `["self-hosted","macOS"]`) to override. The Linux self-hosted runner
 never builds Apple platforms and is kept for heavy Linux jobs (`swiftformat.yml` builds SwiftFormat from source).
 Short Linux jobs (`bump.yml`, `release.yml`, the `release` job of `build-dmg.yml`) always run on GitHub-hosted `ubuntu-latest`: they take a minute and
@@ -15,6 +16,7 @@ use Docker actions, which cannot bind-mount the runner's temp folder on the cont
 | Workflow | Purpose | Key inputs |
 | --- | --- | --- |
 | `build-app.yml` | Build an Xcode project or workspace without signing | `path` or `workspace`, `scheme`, `destination`, `configuration`, `pre-build`, `xcodegen` |
+| `build-android.yml` | Build and test a Gradle project on macOS; sibling Oversize packages are cloned into `Packages` for `includeBuild` | `directory`, `packages`, `commands`, `java-version` |
 | `checks.yml` | SwiftFormat and SwiftLint lint plus project commands | `swiftformat`, `swiftlint`, `node-version`, `commands` |
 | `build-for-testing.yml` | Build test products once and upload them as an artifact; macOS builds are signed ad-hoc without hardened runtime, so no certificate is needed | `path`, `scheme`, `platform`, `artifact`, `pre-build` |
 | `test-app.yml` | Run tests from the artifact on the newest simulator, filtered by target | `artifact`, `only-testing`, `skip-testing`, `device-type`, `destination` |
@@ -30,6 +32,7 @@ Every Xcode workflow accepts `runs-on`, `xcode-version` and `timeout-minutes`.
 
 - `.github/actions/xcode-setup` — select Xcode, Homebrew, XcodeGen, fingerprint defaults, private package access
 - `.github/actions/xcode-prepare` — generate the project, cache SwiftPM on hosted runners, resolve packages, output `-project`/`-workspace`
+- `.github/actions/android-setup` — install the JDK and the Android SDK (into the runner tool cache unless `ANDROID_HOME` is set) and accept the SDK licenses
 - `.github/actions/simulator-destination` — destination for the newest available simulator
 - `.github/actions/asc-api-key` — write the App Store Connect `.p8` key to `$RUNNER_TEMP`
 - `.github/actions/xcode-archive` — check the archive configuration against `disallowed-configurations`, compute the build number (`build-number` or `github.run_number + build-number-offset`) and archive with `signing: automatic` (cloud signing through the App Store Connect key), `signing: manual` (the project's own signing settings) or `signing: adhoc` (re-signed by export)

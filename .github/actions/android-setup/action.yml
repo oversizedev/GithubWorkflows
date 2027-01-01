@@ -1,0 +1,49 @@
+name: Set up Android toolchain
+description: Install the JDK and the Android SDK command-line tools on a macOS runner and accept the SDK licenses
+
+inputs:
+  java-version:
+    description: Temurin JDK version
+    required: false
+    default: "27"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up JDK
+      uses: actions/setup-java@v5
+      with:
+        distribution: temurin
+        java-version: ${{ inputs.java-version }}
+
+    - name: Set up Android SDK
+      shell: bash
+      env:
+        TOOLS_VERSION: "17093898"
+        TOOLS_SHA256: ad8b5eb52d4c3138caa7cc23533d6ac2fb2768276c4c2ccf903965e89a39bb9a
+      run: |
+        set -euo pipefail
+        sdk="${ANDROID_HOME:-$RUNNER_TOOL_CACHE/android-sdk}"
+        manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+        if [ ! -x "$manager" ]; then
+          archive="$RUNNER_TEMP/commandlinetools.zip"
+          unpacked="$RUNNER_TEMP/commandlinetools"
+          curl -fsSL --retry 3 -o "$archive" \
+            "https://dl.google.com/android/repository/commandlinetools-mac_arm64-${TOOLS_VERSION}_latest.zip"
+          echo "$TOOLS_SHA256  $archive" | shasum -a 256 -c -
+          rm -rf "$unpacked"
+          unzip -q "$archive" -d "$unpacked"
+          mkdir -p "$sdk/cmdline-tools/latest"
+          cp -R "$unpacked/cmdline-tools/." "$sdk/cmdline-tools/latest/"
+          rm -rf "$archive" "$unpacked"
+        fi
+        set +o pipefail
+        yes | "$manager" --sdk_root="$sdk" --licenses >/dev/null
+        set -o pipefail
+        echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+
+    - name: Show toolchain
+      shell: bash
+      run: |
+        java -version
+        echo "Android SDK: $ANDROID_HOME"
